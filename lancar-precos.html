@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Atualizar Preços — Cardápio Low Carb, High Protein</title>
-  <link rel="stylesheet" href="estilo.css?v=49" />
+  <link rel="stylesheet" href="estilo.css?v=50" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
 </head>
@@ -13,7 +13,7 @@
     <div class="flash-popup" role="dialog" aria-modal="true" aria-labelledby="flash-title">
       <h2 id="flash-title">Leitura do QR</h2>
       <p id="flash-summary" class="footer-note"></p>
-      <div class="flash-cols" id="flash-cols">
+      <div class="flash-cols" id="flash-cols" hidden>
         <div class="flash-col flash-col-ok">
           <h3>Produtos atualizados</h3>
           <ul id="flash-updated"></ul>
@@ -22,6 +22,11 @@
           <h3>Produtos não atualizados</h3>
           <ul id="flash-skipped"></ul>
         </div>
+      </div>
+      <div id="flash-paste-wrap" class="flash-paste-wrap" hidden>
+        <p class="footer-note">Toque longo na caixa → <strong>Colar</strong> → toque no botão.</p>
+        <textarea id="flash-paste" class="field-input" rows="6" placeholder="Cole aqui o texto da nota (com Qtde. e Vl. Unit.)…"></textarea>
+        <button type="button" class="btn-keep" id="flash-paste-go">Atualizar preços com o texto</button>
       </div>
       <button type="button" class="btn-keep" id="flash-ok">OK</button>
     </div>
@@ -36,7 +41,7 @@
       <div class="chips">
         <span class="chip">QR NFC-e</span>
         <span class="chip">Só catálogo</span>
-        <span class="chip" id="app-build">build 19</span>
+        <span class="chip" id="app-build">build 20</span>
       </div>
     </section>
 
@@ -94,7 +99,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <script src="precos-store.js?v=19"></script>
+  <script src="precos-store.js?v=20"></script>
   <script>
     (function () {
       var P = window.AlimentacaoPrecos;
@@ -268,46 +273,98 @@
       }
 
       /**
-       * Lê a área de transferência e importa preços (gesto do usuário no celular).
-       * Reads the clipboard and imports prices (mobile user gesture).
+       * Abre o popup central (sempre visível no celular).
+       * Opens the centered popup (always visible on mobile).
+       */
+      function openFlash(title, summary, mode) {
+        var backdrop = document.getElementById("flash-popup");
+        document.getElementById("flash-title").textContent = title || "";
+        document.getElementById("flash-summary").textContent = summary || "";
+        document.getElementById("flash-cols").hidden = mode !== "result";
+        document.getElementById("flash-paste-wrap").hidden = mode !== "paste";
+        document.getElementById("flash-ok").hidden = mode === "paste";
+        backdrop.hidden = false;
+      }
+
+      function closeFlash() {
+        document.getElementById("flash-popup").hidden = true;
+      }
+
+      /**
+       * Pede colar na caixa do popup (fallback quando o celular bloqueia a área de transferência).
+       * Asks to paste in the popup box (fallback when the phone blocks clipboard read).
+       */
+      function askPasteInPopup(reason) {
+        openFlash(
+          "Cole a nota aqui",
+          reason ||
+            "Este celular não deixa ler a área de transferência sozinho. Cole o texto da nota abaixo.",
+          "paste"
+        );
+        var ta = document.getElementById("flash-paste");
+        ta.value = "";
+        try {
+          ta.focus();
+        } catch (e) {}
+      }
+
+      /**
+       * Lê a área de transferência e importa preços; se falhar, abre caixa de colar no popup.
+       * Reads clipboard and imports prices; on failure, opens paste box in the popup.
        */
       function importFromClipboard() {
+        openFlash("Atualizando preços", "Lendo o que você copiou…", "wait");
+        showPageMsg("Lendo o que você copiou…");
+
+        function handleText(text) {
+          text = String(text || "").trim();
+          if (!text) {
+            askPasteInPopup(
+              "Não achei texto na cópia. Na SEFAZ: Selecionar tudo → Copiar, depois cole aqui (toque longo → Colar)."
+            );
+            return;
+          }
+          if (!looksLikeCupom(text)) {
+            askPasteInPopup(
+              "O texto não parece a nota (falta Qtde. / Vl. Unit.). Cole o trecho da lista de produtos."
+            );
+            document.getElementById("flash-paste").value = text;
+            return;
+          }
+          document.getElementById("nfce-paste").value = text;
+          processNfceText(text);
+        }
+
         if (!navigator.clipboard || !navigator.clipboard.readText) {
-          showPageMsg(
-            "Este celular não deixa colar automático. Abra “Cola manual” e cole o texto.",
-            false,
-            "err"
+          askPasteInPopup(
+            "Este celular não lê a cópia sozinho. Toque longo na caixa → Colar → Atualizar."
           );
           return;
         }
-        showPageMsg("Lendo o que você copiou…");
+
+        var settled = false;
+        var timer = setTimeout(function () {
+          if (settled) return;
+          settled = true;
+          askPasteInPopup(
+            "Demorou demais ler a cópia. Toque longo na caixa → Colar → Atualizar."
+          );
+        }, 2500);
+
         navigator.clipboard
           .readText()
           .then(function (text) {
-            if (!String(text || "").trim()) {
-              showPageMsg(
-                "Nada na área de transferência. Na SEFAZ: Selecionar tudo → Copiar, depois toque de novo.",
-                false,
-                "err"
-              );
-              return;
-            }
-            if (!looksLikeCupom(text)) {
-              showPageMsg(
-                "O texto copiado não parece a nota (falta Qtde./Vl. Unit.). Na SEFAZ selecione o texto da lista de produtos.",
-                false,
-                "err"
-              );
-              return;
-            }
-            document.getElementById("nfce-paste").value = text;
-            processNfceText(text);
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            handleText(text);
           })
           .catch(function () {
-            showPageMsg(
-              "Sem permissão para ler a cópia. Toque em “Cola manual”, toque longo na caixa → Colar.",
-              false,
-              "err"
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            askPasteInPopup(
+              "Sem permissão para ler a cópia. Toque longo na caixa → Colar → Atualizar."
             );
           });
       }
@@ -376,20 +433,8 @@
        * Two-column popup: updated vs not updated.
        */
       function showResultPopup(result) {
-        var backdrop = document.getElementById("flash-popup");
-        var titleEl = document.getElementById("flash-title");
-        var summary = document.getElementById("flash-summary");
         var ulOk = document.getElementById("flash-updated");
         var ulSkip = document.getElementById("flash-skipped");
-        titleEl.textContent = "Leitura do QR concluída";
-        summary.textContent =
-          (result.note
-            ? result.note + " "
-            : "") +
-          (result.updated || 0) +
-          " atualizado(s) · " +
-          (result.skipped || 0) +
-          " não atualizado(s)";
         function fillList(ul, items, emptyText, withPrice) {
           ul.innerHTML = "";
           if (!items || !items.length) {
@@ -421,20 +466,21 @@
           "Nenhum item fora do catálogo.",
           false
         );
-        backdrop.hidden = false;
-        function close() {
-          backdrop.hidden = true;
-        }
-        var btn = document.getElementById("flash-ok");
-        btn.onclick = close;
-        backdrop.onclick = function (ev) {
-          if (ev.target === backdrop) close();
-        };
+        openFlash(
+          "Resultado da atualização",
+          (result.note ? result.note + " " : "") +
+            (result.updated || 0) +
+            " atualizado(s) · " +
+            (result.skipped || 0) +
+            " não atualizado(s)",
+          "result"
+        );
       }
 
       function processNfceText(text) {
         var result = importFromText(text);
         if (!result.ok) {
+          askPasteInPopup(result.error);
           showPageMsg(result.error, false, "err");
           return false;
         }
@@ -603,6 +649,21 @@
       });
       document.getElementById("btn-clipboard-paste").addEventListener("click", importFromClipboard);
       document.getElementById("btn-dock-update").addEventListener("click", importFromClipboard);
+      document.getElementById("flash-ok").addEventListener("click", closeFlash);
+      document.getElementById("flash-popup").addEventListener("click", function (ev) {
+        if (ev.target === document.getElementById("flash-popup")) closeFlash();
+      });
+      document.getElementById("flash-paste-go").addEventListener("click", function () {
+        var text = document.getElementById("flash-paste").value;
+        if (!String(text || "").trim()) {
+          document.getElementById("flash-summary").textContent =
+            "A caixa está vazia. Toque longo nela → Colar.";
+          return;
+        }
+        document.getElementById("nfce-paste").value = text;
+        openFlash("Atualizando preços", "Lendo o texto colado…", "wait");
+        processNfceText(text);
+      });
       document.getElementById("nfce-link").addEventListener("click", function () {
         awaitingClipboard = true;
         document.getElementById("nfce-dock").hidden = false;

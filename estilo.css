@@ -991,6 +991,13 @@ body:has(#nfce-dock:not([hidden])) {
   width: 100%;
   justify-content: center;
 }
+.flash-paste-wrap .field-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 8rem;
+  margin: 0.35rem 0 0.5rem;
+  font-size: 0.95rem;
+}
 
 /* Resultado do QR: atualizados | não atualizados. */
 /* QR result: updated | not updated. */

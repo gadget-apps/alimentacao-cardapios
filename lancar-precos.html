@@ -79,7 +79,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <script src="precos-store.js?v=16"></script>
+  <script src="precos-store.js?v=17"></script>
   <script>
     (function () {
       var P = window.AlimentacaoPrecos;
@@ -229,25 +229,47 @@
 
       function importFromText(text) {
         var items = [];
+        var t = String(text || "");
+        // XML da NF-e / NFC-e.
+        // NF-e / NFC-e XML.
         if (
-          text.indexOf("<prod") >= 0 ||
-          text.indexOf("<PROD") >= 0 ||
-          text.indexOf("nfeProc") >= 0 ||
-          text.indexOf("NFe") >= 0 ||
-          text.indexOf("nfce") >= 0
+          /<prod[\s>]/i.test(t) ||
+          /nfeProc/i.test(t) ||
+          /<NFe[\s>]/i.test(t)
         ) {
-          items = P.parseNFeXml(text);
+          items = P.parseNFeXml(t);
         }
-        if (!items.length) items = P.parseNFeText(text);
+        // HTML da consulta pública SEFAZ (mais comum no celular).
+        // SEFAZ public HTML (most common on mobile).
+        if (!items.length && (/txtTit/i.test(t) || /Qtde\.?:/i.test(t) || /<html/i.test(t))) {
+          items = P.parseNFeHtml(t);
+        }
+        if (!items.length) items = P.parseNFeText(t);
         if (!items.length) {
           return {
             ok: false,
-            error: "Li o cupom, mas não achei itens da NF. Confira se ainda está válido na SEFAZ."
+            error:
+              "Li o cupom, mas não reconheci a lista de produtos. Na SEFAZ use a consulta completa e cole o texto da nota (com Qtde. e Vl. Unit.)."
           };
         }
         // Persiste no catálogo local (só produtos já cadastrados).
         // Persists to the local catalog (only products already registered).
         var res = P.importItems(items, { onlyExisting: true, source: "qr-code" });
+        if (!res.imported.length && (res.skipped || []).length) {
+          return {
+            ok: true,
+            updated: 0,
+            skipped: res.skipped.length,
+            updatedItems: [],
+            skippedItems: (res.skipped || []).map(function (it) {
+              return { name: it.name || "—" };
+            }),
+            note:
+              "Achei " +
+              items.length +
+              " item(ns) na nota, mas nenhum está no catálogo (só atualiza o que você já cadastrou)."
+          };
+        }
         return {
           ok: true,
           updated: res.imported.length,
@@ -276,6 +298,9 @@
         var ulSkip = document.getElementById("flash-skipped");
         titleEl.textContent = "Leitura do QR concluída";
         summary.textContent =
+          (result.note
+            ? result.note + " "
+            : "") +
           (result.updated || 0) +
           " atualizado(s) · " +
           (result.skipped || 0) +

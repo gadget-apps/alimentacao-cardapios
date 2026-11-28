@@ -413,8 +413,99 @@
     return items;
   }
 
-  function parseNFeText(text) {
+  /**
+   * Consulta pública SEFAZ (SP e similares): "NOME (Código: …) Qtde.: … UN: … Vl. Unit.: …"
+   * SEFAZ public lookup (SP and similar): same field labels in one line/cell.
+   */
+  function parseNFeSefaz(text) {
     var items = [];
+    var raw = String(text || "");
+    // Quebra células de tabela / markdown em linhas.
+    // Split table/markdown cells into lines.
+    raw = raw.replace(/\|/g, "\n");
+    raw = raw.replace(/<[^>]+>/g, "\n");
+    raw = raw.replace(/&nbsp;/gi, " ");
+    raw = raw.replace(/Vl\.\s*Total/gi, "\n");
+    // Padrão SEFAZ-SP: NOME (Código: x) Qtde.: n UN: u Vl. Unit.: p
+    // SEFAZ-SP pattern: NAME (Code: x) Qty.: n UN: u Unit price: p
+    var re =
+      /([A-Za-zÀ-ÿ0-9][^\n]{1,120}?)\s*\(C[oó]digo:\s*[^)]+\)\s*Qtde\.?:\s*([\d.]+,\d+|[\d]+(?:,\d+)?)\s*UN:\s*([A-Za-z]+)\s*Vl\.?\s*Unit\.?:\s*([\d.]+,\d+|[\d]+(?:,\d+)?)/gi;
+    var m;
+    while ((m = re.exec(raw)) !== null) {
+      var name = String(m[1] || "")
+        .replace(/\s+/g, " ")
+        .trim();
+      name = name.replace(/^.*?(?:ELETR[OÔ]NICA|CONSUMIDOR)\s+/i, "");
+      name = name.replace(/^.*?Vl\.\s*Total\s*[\d.,]+\s*/i, "");
+      if (name.length < 3 || /^(qtd|valor|forma|cart|desconto|troco|chave|consulta)/i.test(name)) {
+        continue;
+      }
+      var vUn = parseMoney(m[4]);
+      if (vUn == null) continue;
+      var unitRaw = fold(m[3] || "un");
+      var unit = /kg|g\b/.test(unitRaw) ? "kg" : "un";
+      items.push({
+        name: name,
+        unitPrice: vUn,
+        unit: unit,
+        qty: parseMoney(m[2]),
+        source: "nfe-sefaz"
+      });
+    }
+    return items;
+  }
+
+  /**
+   * HTML da consulta: spans.txtTit + linha com Qtde / Vl. Unit.
+   * Consultation HTML: .txtTit spans + qty / unit-price line.
+   */
+  function parseNFeHtml(html) {
+    var items = [];
+    try {
+      var doc = new DOMParser().parseFromString(String(html || ""), "text/html");
+      var tit = doc.querySelectorAll(".txtTit, span.txtTit, td.txtTit");
+      for (var i = 0; i < tit.length; i++) {
+        var name = (tit[i].textContent || "").replace(/\s+/g, " ").trim();
+        if (!name || name.length < 3) continue;
+        var block = "";
+        var row = tit[i].closest ? tit[i].closest("tr") : null;
+        if (row && row.parentNode) {
+          var rows = [];
+          rows.push(row);
+          if (row.nextElementSibling) rows.push(row.nextElementSibling);
+          block = rows
+            .map(function (r) {
+              return r.textContent || "";
+            })
+            .join(" ");
+        } else {
+          block = (tit[i].parentElement && tit[i].parentElement.textContent) || name;
+        }
+        block = block.replace(/\s+/g, " ");
+        var mq = block.match(/Qtde\.?:\s*([\d.]+,\d+|[\d]+(?:,\d+)?)/i);
+        var mu = block.match(/UN:\s*([A-Za-z]+)/i);
+        var mv = block.match(/Vl\.?\s*Unit\.?:\s*([\d.]+,\d+|[\d]+(?:,\d+)?)/i);
+        if (!mv) continue;
+        var vUn = parseMoney(mv[1]);
+        if (vUn == null) continue;
+        var unitRaw = fold((mu && mu[1]) || "un");
+        items.push({
+          name: name.replace(/\s*\(C[oó]digo:[^)]+\)\s*/i, "").trim(),
+          unitPrice: vUn,
+          unit: /kg|g\b/.test(unitRaw) ? "kg" : "un",
+          qty: mq ? parseMoney(mq[1]) : null,
+          source: "nfe-html"
+        });
+      }
+    } catch (e) {}
+    if (!items.length) items = parseNFeSefaz(html);
+    return items;
+  }
+
+  function parseNFeText(text) {
+    var items = parseNFeSefaz(text);
+    if (items.length) return items;
+    items = [];
     var lines = String(text).split(/\r?\n/);
     var re = /^(.{3,}?)\s+(\d+[.,]\d+|\d+)\s*(kg|g|un|und|unid)?\s*[x×]\s*(\d+[.,]\d+)\s+(\d+[.,]\d+)\s*$/i;
     for (var i = 0; i < lines.length; i++) {
@@ -510,6 +601,8 @@
     isPantryKey: isPantryKey,
     parseNFeXml: parseNFeXml,
     parseNFeText: parseNFeText,
+    parseNFeHtml: parseNFeHtml,
+    parseNFeSefaz: parseNFeSefaz,
     importItems: importItems,
     parseQtyFromLabel: parseQtyFromLabel,
     formatBRL: formatBRL,

@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Atualizar Preços — Cardápio Low Carb, High Protein</title>
-  <link rel="stylesheet" href="estilo.css?v=47" />
+  <link rel="stylesheet" href="estilo.css?v=48" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
 </head>
 <body>
   <div id="flash-popup" class="flash-popup-backdrop" hidden>
@@ -34,6 +36,7 @@
       <div class="chips">
         <span class="chip">QR NFC-e</span>
         <span class="chip">Só catálogo</span>
+        <span class="chip" id="app-build">build 18</span>
       </div>
     </section>
 
@@ -79,7 +82,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <script src="precos-store.js?v=17"></script>
+  <script src="precos-store.js?v=18"></script>
   <script>
     (function () {
       var P = window.AlimentacaoPrecos;
@@ -166,6 +169,24 @@
       }
 
       /**
+       * Só aceita resposta que pareça cupom/NF (evita página "Request Rejected").
+       * Only accept responses that look like a receipt (skip WAF rejection pages).
+       */
+      function looksLikeCupom(t) {
+        t = String(t || "");
+        if (/request rejected|access denied|just a moment|captcha|cloudflare/i.test(t)) {
+          return false;
+        }
+        return (
+          /Qtde\.?:/i.test(t) ||
+          /Vl\.?\s*Unit/i.test(t) ||
+          /xProd/i.test(t) ||
+          /<prod[\s>]/i.test(t) ||
+          /txtTit/i.test(t)
+        );
+      }
+
+      /**
        * Tenta baixar o cupom: direto, depois proxies CORS públicos.
        * Tries to download the receipt: direct, then public CORS proxies.
        */
@@ -179,9 +200,6 @@
           },
           function (u) {
             return "https://api.allorigins.win/raw?url=" + encodeURIComponent(u);
-          },
-          function (u) {
-            return "https://corsproxy.io/?" + encodeURIComponent(u);
           },
           function (u) {
             return "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u);
@@ -201,6 +219,7 @@
             .then(function (text) {
               var t = String(text || "");
               if (t.length < 80) throw new Error("resposta vazia");
+              if (!looksLikeCupom(t)) throw new Error("não é cupom");
               return t;
             })
             .catch(function () {
@@ -377,10 +396,10 @@
           })
           .catch(function () {
             showPasteFallback(url);
-            // Mensagem com o próprio link — no celular o botão/link fica fixo no card abaixo.
-            // Message includes the link — on mobile the button/link stays fixed in the card below.
+            // SEFAZ bloqueia download automático — no celular abre o link e cola o texto.
+            // SEFAZ blocks automatic download — on mobile open the link and paste the text.
             showPageMsg(
-              "QR lido, mas a SEFAZ bloqueou o download. Role para baixo: o botão <strong>Abrir cupom na SEFAZ</strong> e o link estão no card abaixo.",
+              "A SEFAZ bloqueou o download automático. Role para baixo → toque em <strong>Abrir cupom na SEFAZ</strong> → toque longo no texto da nota → Selecionar tudo → Copiar → volte e toque em <strong>Colar da área de transferência</strong>.",
               true,
               "err"
             );

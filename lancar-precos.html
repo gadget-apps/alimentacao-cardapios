@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Atualizar Preços — Cardápio Low Carb, High Protein</title>
-  <link rel="stylesheet" href="estilo.css?v=50" />
+  <link rel="stylesheet" href="estilo.css?v=51" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
 </head>
@@ -41,7 +41,7 @@
       <div class="chips">
         <span class="chip">QR NFC-e</span>
         <span class="chip">Só catálogo</span>
-        <span class="chip" id="app-build">build 20</span>
+        <span class="chip" id="app-build">build 21</span>
       </div>
     </section>
 
@@ -99,7 +99,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <script src="precos-store.js?v=20"></script>
+  <script src="precos-store.js?v=21"></script>
   <script>
     (function () {
       var P = window.AlimentacaoPrecos;
@@ -501,22 +501,28 @@
           return Promise.resolve(false);
         }
         document.getElementById("nfce-url").value = url;
-        showPageMsg("QR lido. Baixando cupom (pode levar alguns segundos)…");
-        return fetchCupom(url)
-          .then(function (text) {
-            return processNfceText(text);
-          })
-          .catch(function () {
-            showPasteFallback(url);
-            // SEFAZ bloqueia download automático — no celular abre o link e cola o texto.
-            // SEFAZ blocks automatic download — on mobile open the link and paste the text.
-            showPageMsg(
-              "A SEFAZ não deixa este site baixar a nota. Role para baixo e faça os 3 passos: abrir → copiar → <strong>Já copiei — atualizar preços</strong>.",
-              true,
-              "err"
-            );
-            return false;
-          });
+        // SEFAZ nunca deixa baixar daqui — vai direto pro fluxo abrir → copiar → atualizar.
+        // SEFAZ never allows download from here — go straight to open → copy → update.
+        showPasteFallback(url);
+        showPageMsg(
+          "QR lido. Abrindo a nota na SEFAZ… Depois: Selecionar tudo → Copiar → <strong>Já copiei — atualizar preços</strong>.",
+          true,
+          "ok"
+        );
+        var opened = null;
+        try {
+          opened = window.open(url, "_blank", "noopener");
+        } catch (e) {
+          opened = null;
+        }
+        if (!opened) {
+          showPageMsg(
+            "Não consegui abrir sozinho. Toque em <strong>1. Abrir nota na SEFAZ</strong>.",
+            true,
+            "err"
+          );
+        }
+        return Promise.resolve(false);
       }
 
       /**
@@ -664,7 +670,20 @@
         openFlash("Atualizando preços", "Lendo o texto colado…", "wait");
         processNfceText(text);
       });
-      document.getElementById("nfce-link").addEventListener("click", function () {
+      document.getElementById("nfce-link").addEventListener("click", function (ev) {
+        var url =
+          extractUrl(document.getElementById("nfce-url").value) ||
+          extractUrl(this.getAttribute("href"));
+        if (!url || !/^https?:\/\//i.test(url)) {
+          ev.preventDefault();
+          showPageMsg(
+            "Ainda não tenho o link da nota. Leia o QR de novo (ou cole o link no campo acima).",
+            false,
+            "err"
+          );
+          return;
+        }
+        this.href = url;
         awaitingClipboard = true;
         document.getElementById("nfce-dock").hidden = false;
         showPageMsg(

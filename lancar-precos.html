@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Atualizar Preços — Cardápio Low Carb, High Protein</title>
-  <link rel="stylesheet" href="estilo.css?v=48" />
+  <link rel="stylesheet" href="estilo.css?v=49" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
 </head>
@@ -36,7 +36,7 @@
       <div class="chips">
         <span class="chip">QR NFC-e</span>
         <span class="chip">Só catálogo</span>
-        <span class="chip" id="app-build">build 18</span>
+        <span class="chip" id="app-build">build 19</span>
       </div>
     </section>
 
@@ -68,21 +68,33 @@
     </section>
 
     <section class="card" id="paste-card" hidden>
-      <h2>Cupom bloqueado — abra o link</h2>
-      <p class="footer-note">No celular: toque no botão abaixo (abre a SEFAZ). Na página da nota, toque longo no texto → <strong>Selecionar tudo</strong> → <strong>Copiar</strong>. Volte aqui e toque em <strong>Colar da área de transferência</strong>.</p>
-      <p class="footer-note"><strong>Link do QR:</strong></p>
-      <a id="nfce-link" class="btn-keep" href="#" target="_blank" rel="noopener">Abrir cupom na SEFAZ</a>
-      <p id="nfce-link-text" class="nfce-url-text" hidden></p>
-      <textarea id="nfce-paste" class="field-input" rows="6" placeholder="Ou cole aqui o texto da nota…" style="margin-top:0.75rem"></textarea>
+      <h2>Atualizar preços com a nota</h2>
+      <p class="footer-note">A SEFAZ <strong>mostra</strong> a nota no celular, mas <strong>bloqueia</strong> este site de ler sozinho. Por isso o app não atualiza só de abrir o link.</p>
+      <ol class="nfce-steps">
+        <li>Toque em <strong>1. Abrir nota na SEFAZ</strong></li>
+        <li>Na nota: toque longo → <strong>Selecionar tudo</strong> → <strong>Copiar</strong></li>
+        <li>Volte aqui e toque em <strong>2. Já copiei — atualizar preços</strong></li>
+      </ol>
       <div class="shop-actions">
-        <button type="button" class="btn-keep" id="btn-clipboard-paste">Colar da área de transferência</button>
-        <button type="button" class="btn-keep btn-keep-secondary" id="btn-paste-import">Atualizar com o texto abaixo</button>
+        <a id="nfce-link" class="btn-keep" href="#" target="_blank" rel="noopener">1. Abrir nota na SEFAZ</a>
+        <button type="button" class="btn-keep" id="btn-clipboard-paste">2. Já copiei — atualizar preços</button>
       </div>
+      <p id="nfce-link-text" class="nfce-url-text" hidden></p>
+      <details class="nfce-advanced">
+        <summary>Cola manual (se o botão 2 falhar)</summary>
+        <textarea id="nfce-paste" class="field-input" rows="5" placeholder="Cole o texto da nota aqui…"></textarea>
+        <button type="button" class="btn-keep btn-keep-secondary" id="btn-paste-import">Atualizar com o texto colado</button>
+      </details>
     </section>
   </main>
 
+  <div id="nfce-dock" class="nfce-dock" hidden>
+    <p>Depois de <strong>Copiar</strong> a nota na SEFAZ, volte e toque:</p>
+    <button type="button" class="btn-keep" id="btn-dock-update">Já copiei — atualizar preços</button>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <script src="precos-store.js?v=18"></script>
+  <script src="precos-store.js?v=19"></script>
   <script>
     (function () {
       var P = window.AlimentacaoPrecos;
@@ -93,6 +105,7 @@
       var scanner = null;
       var handling = false;
       var live = false;
+      var awaitingClipboard = false;
 
       function showPageMsg(t, asHtml, kind) {
         pageMsg.hidden = false;
@@ -233,10 +246,12 @@
         var pasteCard = document.getElementById("paste-card");
         var linkBtn = document.getElementById("nfce-link");
         var linkText = document.getElementById("nfce-link-text");
+        var dock = document.getElementById("nfce-dock");
         pasteCard.hidden = false;
+        dock.hidden = false;
+        awaitingClipboard = true;
         if (url && /^https?:\/\//i.test(url)) {
           linkBtn.href = url;
-          linkBtn.hidden = false;
           linkText.hidden = false;
           linkText.textContent = url;
           document.getElementById("nfce-url").value = url;
@@ -244,6 +259,57 @@
         try {
           pasteCard.scrollIntoView({ behavior: "smooth", block: "start" });
         } catch (e) {}
+      }
+
+      function hidePasteUi() {
+        awaitingClipboard = false;
+        document.getElementById("paste-card").hidden = true;
+        document.getElementById("nfce-dock").hidden = true;
+      }
+
+      /**
+       * Lê a área de transferência e importa preços (gesto do usuário no celular).
+       * Reads the clipboard and imports prices (mobile user gesture).
+       */
+      function importFromClipboard() {
+        if (!navigator.clipboard || !navigator.clipboard.readText) {
+          showPageMsg(
+            "Este celular não deixa colar automático. Abra “Cola manual” e cole o texto.",
+            false,
+            "err"
+          );
+          return;
+        }
+        showPageMsg("Lendo o que você copiou…");
+        navigator.clipboard
+          .readText()
+          .then(function (text) {
+            if (!String(text || "").trim()) {
+              showPageMsg(
+                "Nada na área de transferência. Na SEFAZ: Selecionar tudo → Copiar, depois toque de novo.",
+                false,
+                "err"
+              );
+              return;
+            }
+            if (!looksLikeCupom(text)) {
+              showPageMsg(
+                "O texto copiado não parece a nota (falta Qtde./Vl. Unit.). Na SEFAZ selecione o texto da lista de produtos.",
+                false,
+                "err"
+              );
+              return;
+            }
+            document.getElementById("nfce-paste").value = text;
+            processNfceText(text);
+          })
+          .catch(function () {
+            showPageMsg(
+              "Sem permissão para ler a cópia. Toque em “Cola manual”, toque longo na caixa → Colar.",
+              false,
+              "err"
+            );
+          });
       }
 
       function importFromText(text) {
@@ -372,9 +438,9 @@
           showPageMsg(result.error, false, "err");
           return false;
         }
-        document.getElementById("paste-card").hidden = true;
+        hidePasteUi();
         showPageMsg(
-          "<strong>Leitura concluída</strong> · <a href=\"precos.html\">Ver catálogo</a>",
+          "<strong>Preços atualizados</strong> · <a href=\"precos.html\">Ver catálogo</a>",
           true,
           "ok"
         );
@@ -399,7 +465,7 @@
             // SEFAZ bloqueia download automático — no celular abre o link e cola o texto.
             // SEFAZ blocks automatic download — on mobile open the link and paste the text.
             showPageMsg(
-              "A SEFAZ bloqueou o download automático. Role para baixo → toque em <strong>Abrir cupom na SEFAZ</strong> → toque longo no texto da nota → Selecionar tudo → Copiar → volte e toque em <strong>Colar da área de transferência</strong>.",
+              "A SEFAZ não deixa este site baixar a nota. Role para baixo e faça os 3 passos: abrir → copiar → <strong>Já copiei — atualizar preços</strong>.",
               true,
               "err"
             );
@@ -535,35 +601,25 @@
         showPageMsg("Lendo o texto colado…");
         processNfceText(text);
       });
-      document.getElementById("btn-clipboard-paste").addEventListener("click", function () {
-        if (!navigator.clipboard || !navigator.clipboard.readText) {
-          showPageMsg(
-            "Este celular não deixa colar automático. Toque longo na caixa de texto → Colar.",
-            false,
-            "err"
-          );
-          document.getElementById("nfce-paste").focus();
-          return;
-        }
-        navigator.clipboard
-          .readText()
-          .then(function (text) {
-            if (!String(text || "").trim()) {
-              showPageMsg("Área de transferência vazia. Copie o texto na SEFAZ primeiro.", false, "err");
-              return;
-            }
-            document.getElementById("nfce-paste").value = text;
-            showPageMsg("Texto colado. Atualizando preços…");
-            processNfceText(text);
-          })
-          .catch(function () {
-            showPageMsg(
-              "Sem permissão para ler a área de transferência. Toque longo na caixa → Colar.",
-              false,
-              "err"
-            );
-            document.getElementById("nfce-paste").focus();
-          });
+      document.getElementById("btn-clipboard-paste").addEventListener("click", importFromClipboard);
+      document.getElementById("btn-dock-update").addEventListener("click", importFromClipboard);
+      document.getElementById("nfce-link").addEventListener("click", function () {
+        awaitingClipboard = true;
+        document.getElementById("nfce-dock").hidden = false;
+        showPageMsg(
+          "Nota aberta. Na SEFAZ: Selecionar tudo → Copiar → volte e toque em <strong>Já copiei — atualizar preços</strong>.",
+          true,
+          "ok"
+        );
+      });
+      // Ao voltar da SEFAZ, tenta ler a cópia (pode pedir permissão).
+      // When returning from SEFAZ, try reading the clipboard (may ask permission).
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState !== "visible" || !awaitingClipboard) return;
+        showPageMsg(
+          "Bem-vindo de volta. Se já copiou a nota, toque em <strong>Já copiei — atualizar preços</strong>.",
+          true
+        );
       });
     })();
   </script>

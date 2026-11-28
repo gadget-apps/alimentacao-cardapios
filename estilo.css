@@ -905,6 +905,52 @@ body.drawer-open {
   display: inline-flex;
   margin-top: 0.35rem;
 }
+.nfce-steps {
+  margin: 0.75rem 0 1rem;
+  padding-left: 1.25rem;
+  color: #1f3d36;
+  line-height: 1.5;
+  font-size: 0.98rem;
+}
+.nfce-steps li {
+  margin: 0.35rem 0;
+}
+.nfce-advanced {
+  margin-top: 1rem;
+}
+.nfce-advanced summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #2f6b52;
+}
+.nfce-advanced .field-input {
+  margin-top: 0.65rem;
+}
+.nfce-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  padding: 0.85rem 1rem calc(0.85rem + env(safe-area-inset-bottom, 0px));
+  background: #14352c;
+  color: #f4faf7;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.25);
+}
+.nfce-dock p {
+  margin: 0 0 0.55rem;
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+.nfce-dock .btn-keep {
+  width: 100%;
+  justify-content: center;
+  background: #e8f6ef;
+  color: #14352c;
+}
+body:has(#nfce-dock:not([hidden])) {
+  padding-bottom: 7.5rem;
+}
 
 /* Popup de sucesso na home / Success popup on home */
 .flash-popup-backdrop {

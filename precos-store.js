@@ -48,6 +48,9 @@
     brocolis: { name: "Brócolis", unitPrice: 7.0, unit: "kg" },
     vagem: { name: "Vagem", unitPrice: 25.0, unit: "kg" },
     couve: { name: "Couve (maço)", unitPrice: 4.5, unit: "un" },
+    // Repolho: guarnição folhosa alternativa à couve.
+    // Cabbage: leafy side alternative to collard greens.
+    repolho: { name: "Repolho", unitPrice: 5.0, unit: "kg" },
     abobrinha: { name: "Abobrinha", unitPrice: 6.5, unit: "kg" },
     berinjela: { name: "Berinjela", unitPrice: 7.5, unit: "kg" },
     pimentao: { name: "Pimentão", unitPrice: 11.0, unit: "kg" },
@@ -109,6 +112,7 @@
     brocolis: ["brocolis", "brócolis", "broccoli"],
     vagem: ["vagem"],
     couve: ["couve"],
+    repolho: ["repolho"],
     abobrinha: ["abobrinha"],
     berinjela: ["berinjela"],
     pimentao: ["pimentao", "pimentão"],

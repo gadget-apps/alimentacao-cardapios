@@ -41,11 +41,11 @@
   };
 
   var DEFAULTS_AQA = {
-    carne_segunda: { name: "Carne de segunda (moída)", unitPrice: 39.80, unit: "kg" },
+    carne_segunda: { name: "Carne moída congelada (tubete Friboi)", unitPrice: 39.80, unit: "kg" },
     carne_tiras: { name: "Carne em tiras (coxão mole / patinho)", unitPrice: 56.90, unit: "kg" },
     acem: { name: "Acém / músculo", unitPrice: 44.90, unit: "kg" },
     porco: { name: "Pernil / lombo (porco)", unitPrice: 22.90, unit: "kg" },
-    frango: { name: "Peito de frango", unitPrice: 23.90, unit: "kg" },
+    frango: { name: "Filé de peito de frango congelado (Big Frango)", unitPrice: 17.90, unit: "kg" },
     ovo: { name: "Ovo", unitPrice: 0.67, unit: "un" },
     quiabo: { name: "Quiabo", unitPrice: 26.0, unit: "kg" },
     brocolis: { name: "Brócolis", unitPrice: 24.00, unit: "kg" },

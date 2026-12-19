@@ -1291,11 +1291,6 @@ body.semana-8 .hero {
 }
 .meal.prato-quiabo .label { background: #d8e8cc; color: #5a7550; }
 
-.meal.prato-recheado {
-  background: #f7eef2;
-  border-color: #e5d0da;
-}
-.meal.prato-recheado .label { background: #eddde5; color: #8a5f72; }
 
 .meal.prato-shoyu {
   background: #f7f0e4;
@@ -1335,7 +1330,6 @@ body.semana-8 .hero {
 
 .chip.prato-panela { background: #e8d9c8; color: #7a5e45; }
 .chip.prato-quiabo { background: #d8e8cc; color: #5a7550; }
-.chip.prato-recheado { background: #eddde5; color: #8a5f72; }
 .chip.prato-shoyu { background: #efe2c8; color: #8a7040; }
 .chip.prato-classica { background: #e4dcd6; color: #6e5e55; }
 .chip.prato-almondegas { background: #ead9ce; color: #7a5848; }

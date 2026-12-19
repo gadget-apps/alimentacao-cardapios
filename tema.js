@@ -18,9 +18,6 @@
     if (/porco|pernil|lombo/.test(t)) return "prato-porco";
     if (/frango/.test(t)) return "prato-frango";
     if (/alm[oô]ndega/.test(t)) return "prato-almondegas";
-    if (/rechead|piment[aã]o|abobrinha|berinjela|tomate reche|chuchu|ab[oó]bora/.test(t) && !/panela/.test(t)) {
-      return "prato-recheado";
-    }
     if (/shoyu/.test(t)) return "prato-shoyu";
     if (/quiabo/.test(t) && /panela/.test(t)) return "prato-panela";
     if (/quiabo/.test(t)) return "prato-quiabo";

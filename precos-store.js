@@ -42,35 +42,35 @@
 
   var DEFAULTS_AQA = {
     carne_segunda: { name: "Carne moída congelada (tubete Friboi)", unitPrice: 39.80, unit: "kg" },
-    carne_tiras: { name: "Carne em tiras (coxão mole / patinho)", unitPrice: 56.90, unit: "kg" },
-    acem: { name: "Acém / músculo", unitPrice: 44.90, unit: "kg" },
-    porco: { name: "Pernil / lombo (porco)", unitPrice: 22.90, unit: "kg" },
+    carne_tiras: { name: "Acém sem osso em pedaço (picadinho)", unitPrice: 49.90, unit: "kg" },
+    acem: { name: "Músculo traseiro bandeja (carne de panela)", unitPrice: 44.90, unit: "kg" },
+    porco: { name: "Pernil suíno sem osso congelado", unitPrice: 22.90, unit: "kg" },
     frango: { name: "Filé de peito de frango congelado (Big Frango)", unitPrice: 17.90, unit: "kg" },
-    ovo: { name: "Ovo", unitPrice: 0.67, unit: "un" },
+    ovo: { name: "Ovo branco (bandeja grande)", unitPrice: 0.63, unit: "un" },
     quiabo: { name: "Quiabo", unitPrice: 26.0, unit: "kg" },
-    brocolis: { name: "Brócolis", unitPrice: 24.00, unit: "kg" },
+    brocolis: { name: "Brócolis congelado Pratigel", unitPrice: 14.23, unit: "kg" },
     vagem: { name: "Vagem", unitPrice: 25.0, unit: "kg" },
-    couve: { name: "Couve (maço)", unitPrice: 6.50, unit: "un" },
+    couve: { name: "Couve (maço Felicio)", unitPrice: 6.50, unit: "un" },
     // Repolho: guarnição folhosa alternativa à couve.
     // Cabbage: leafy side alternative to collard greens.
-    repolho: { name: "Repolho", unitPrice: 3.95, unit: "kg" },
-    abobrinha: { name: "Abobrinha", unitPrice: 8.39, unit: "kg" },
-    berinjela: { name: "Berinjela", unitPrice: 11.19, unit: "kg" },
-    pimentao: { name: "Pimentão", unitPrice: 19.46, unit: "kg" },
-    chuchu: { name: "Chuchu", unitPrice: 1.40, unit: "un" },
-    tomate: { name: "Tomate", unitPrice: 15.95, unit: "kg" },
+    repolho: { name: "Repolho verde inteiro", unitPrice: 3.95, unit: "kg" },
+    abobrinha: { name: "Abobrinha bandeja", unitPrice: 8.39, unit: "kg" },
+    berinjela: { name: "Berinjela Irmãos Pimenta bandeja", unitPrice: 8.79, unit: "kg" },
+    pimentao: { name: "Pimentão verde bandeja", unitPrice: 19.46, unit: "kg" },
+    chuchu: { name: "Chuchu a granel", unitPrice: 1.40, unit: "un" },
+    tomate: { name: "Tomate italiano Redinha", unitPrice: 13.90, unit: "kg" },
     pepino: { name: "Pepino", unitPrice: 8.0, unit: "kg" },
-    abobora: { name: "Abóbora cabotiá", unitPrice: 6.00, unit: "kg" },
+    abobora: { name: "Moranga inteira (no lugar da cabotiá)", unitPrice: 4.39, unit: "kg" },
     mussarela: { name: "Mussarela", unitPrice: 45.0, unit: "kg" },
-    cebola: { name: "Cebola", unitPrice: 8.90, unit: "kg" },
-    limao: { name: "Limão", unitPrice: 3.45, unit: "kg" },
-    molho_tomate: { name: "Molho de tomate / pelado", unitPrice: 5.59, unit: "un" },
-    cheiro_verde: { name: "Cheiro-verde (maço)", unitPrice: 3.45, unit: "un" },
+    cebola: { name: "Cebola nacional", unitPrice: 8.90, unit: "kg" },
+    limao: { name: "Limão taiti", unitPrice: 3.45, unit: "kg" },
+    molho_tomate: { name: "Molho de tomate sachê Pomodoro", unitPrice: 1.25, unit: "un" },
+    cheiro_verde: { name: "Cheiro-verde Veranita", unitPrice: 3.45, unit: "un" },
     // Despensa (estoque seco/frasco) — mesmos preços no catálogo e na lista.
     // Pantry (dry/jar stock) — same prices in catalog and list.
-    arroz: { name: "Arroz integral", unitPrice: 6.95, unit: "kg" },
-    feijao: { name: "Feijão", unitPrice: 7.95, unit: "kg" },
-    azeite: { name: "Azeite (500 ml)", unitPrice: 25.90, unit: "un" },
+    arroz: { name: "Arroz integral Empório São João", unitPrice: 5.95, unit: "kg" },
+    feijao: { name: "Feijão carioca Panela Cheia", unitPrice: 6.99, unit: "kg" },
+    azeite: { name: "Azeite extra virgem Filippo Berio (500 ml)", unitPrice: 24.90, unit: "un" },
     alho: { name: "Alho industrializado", unitPrice: 9.0, unit: "un" },
     sal: { name: "Sal", unitPrice: 3.0, unit: "kg" },
     colorau: { name: "Colorau", unitPrice: 4.0, unit: "un" },
@@ -79,7 +79,7 @@
     oregano: { name: "Orégano", unitPrice: 4.0, unit: "un" },
     pimenta: { name: "Pimenta-do-reino", unitPrice: 5.0, unit: "un" },
     louro: { name: "Louro", unitPrice: 3.0, unit: "un" },
-    shoyu: { name: "Shoyu / agridoce (150 ml)", unitPrice: 4.99, unit: "un" },
+    shoyu: { name: "Shoyu Aji-No (150 ml)", unitPrice: 4.49, unit: "un" },
     aveia: { name: "Aveia em flocos", unitPrice: 6.0, unit: "un" }
   };
 
@@ -90,9 +90,9 @@
   // Só nome e quantidade — notas de uso não entram na lista.
   // Name and qty only — usage notes stay out of the list.
   var FIRST_BUY = [
-    { name: "Arroz integral", qty: "1 kg" },
-    { name: "Feijão", qty: "1 kg" },
-    { name: "Azeite", qty: "1 un (500 ml)" },
+    { name: "Arroz integral · Empório São João", qty: "1 kg" },
+    { name: "Feijão · carioca Panela Cheia", qty: "1 kg" },
+    { name: "Azeite · extra virgem Filippo Berio", qty: "1 un (500 ml)" },
     { name: "Alho industrializado", qty: "1 pote" },
     { name: "Sal", qty: "1 kg" },
     { name: "Colorau", qty: "1 pote" },
@@ -101,7 +101,7 @@
     { name: "Orégano", qty: "1 pote" },
     { name: "Pimenta-do-reino", qty: "1 pote" },
     { name: "Louro", qty: "1 pacote" },
-    { name: "Shoyu / agridoce", qty: "1 frasco" },
+    { name: "Shoyu / agridoce · Aji-No", qty: "1 frasco" },
     { name: "Aveia em flocos", qty: "1 pacote" }
   ];
 
@@ -228,6 +228,9 @@
     if (mG) {
       var g = parseMoney(mG[1]);
       return { qty: g != null ? g / 1000 : null, unit: "kg" };
+    }
+    if (/\bovos?\b/.test(f) && /(\d+)\s*un/.test(f)) {
+      return { qty: parseInt(RegExp.$1, 10), unit: "un" };
     }
     if (/½\s*duzia|1\/2\s*duzia/.test(f)) return { qty: 6, unit: "un" };
     var mDu = f.match(/(\d+(?:[.,]\d+)?)\s*duzia/);

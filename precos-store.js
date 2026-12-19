@@ -40,6 +40,7 @@
 
   var DEFAULTS_AQA = {
     carne_segunda: { name: "Carne de segunda (moída)", unitPrice: 36.0, unit: "kg" },
+    carne_tiras: { name: "Carne em tiras (coxão mole / patinho)", unitPrice: 48.0, unit: "kg" },
     acem: { name: "Acém / músculo", unitPrice: 43.0, unit: "kg" },
     porco: { name: "Pernil / lombo (porco)", unitPrice: 28.0, unit: "kg" },
     frango: { name: "Peito de frango", unitPrice: 23.0, unit: "kg" },
@@ -104,6 +105,7 @@
 
   var ALIASES = {
     carne_segunda: ["carne de segunda", "segunda", "patinho", "patinho moido", "acem moido", "acém moído", "carne moida", "carne moída"],
+    carne_tiras: ["carne bovina em tiras", "carne em tiras", "coxao mole", "coxão mole"],
     acem: ["acem", "acém", "musculo", "músculo", "paleta", "carne de panela", "panela"],
     porco: ["porco", "pernil", "lombo", "lombo suino", "lombo suíno", "porco em cubos", "pernil ou lombo"],
     frango: ["frango", "peito de frango", "peito"],

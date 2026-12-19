@@ -42,13 +42,13 @@
 
   var DEFAULTS_AQA = {
     carne_segunda: { name: "Carne de segunda (moída)", unitPrice: 39.80, unit: "kg" },
-    carne_tiras: { name: "Carne em tiras (coxão mole / patinho)", unitPrice: 49.90, unit: "kg" },
+    carne_tiras: { name: "Carne em tiras (coxão mole / patinho)", unitPrice: 56.90, unit: "kg" },
     acem: { name: "Acém / músculo", unitPrice: 44.90, unit: "kg" },
     porco: { name: "Pernil / lombo (porco)", unitPrice: 22.90, unit: "kg" },
     frango: { name: "Peito de frango", unitPrice: 17.90, unit: "kg" },
     ovo: { name: "Ovo", unitPrice: 0.63, unit: "un" },
     quiabo: { name: "Quiabo", unitPrice: 26.0, unit: "kg" },
-    brocolis: { name: "Brócolis", unitPrice: 14.23, unit: "kg" },
+    brocolis: { name: "Brócolis", unitPrice: 23.96, unit: "kg" },
     vagem: { name: "Vagem", unitPrice: 25.0, unit: "kg" },
     couve: { name: "Couve (maço)", unitPrice: 6.50, unit: "un" },
     // Repolho: guarnição folhosa alternativa à couve.
@@ -60,7 +60,7 @@
     chuchu: { name: "Chuchu", unitPrice: 1.40, unit: "un" },
     tomate: { name: "Tomate", unitPrice: 13.90, unit: "kg" },
     pepino: { name: "Pepino", unitPrice: 8.0, unit: "kg" },
-    abobora: { name: "Abóbora cabotiá", unitPrice: 4.39, unit: "kg" },
+    abobora: { name: "Abóbora cabotiá", unitPrice: 5.25, unit: "kg" },
     mussarela: { name: "Mussarela", unitPrice: 45.0, unit: "kg" },
     cebola: { name: "Cebola", unitPrice: 8.90, unit: "kg" },
     limao: { name: "Limão", unitPrice: 3.45, unit: "kg" },

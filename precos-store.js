@@ -10,8 +10,10 @@
   var SEEDED_FLAG = "alimentacao-precos-seeded-aqa-v2";
 
   /**
-   * Preços aproximados varejo região Araraquara (CEAGESP atacado × ~2 + IEA carnes).
-   * Approximate retail prices for Araraquara region.
+   * Preços de referência do Savegnago (Araraquara), consultados em 19/12/2026
+   * no catálogo online e nos encartes. Hortifrúti e carne variam por semana.
+   * Reference prices from Savegnago (Araraquara), checked on 2026-12-19
+   * from the online catalog and flyers. Produce and meat vary week to week.
    */
   /**
    * Despensa / gerais: ficam na lista de compras, mas sem valor na estimativa.
@@ -39,36 +41,36 @@
   };
 
   var DEFAULTS_AQA = {
-    carne_segunda: { name: "Carne de segunda (moída)", unitPrice: 36.0, unit: "kg" },
-    carne_tiras: { name: "Carne em tiras (coxão mole / patinho)", unitPrice: 48.0, unit: "kg" },
-    acem: { name: "Acém / músculo", unitPrice: 43.0, unit: "kg" },
-    porco: { name: "Pernil / lombo (porco)", unitPrice: 28.0, unit: "kg" },
-    frango: { name: "Peito de frango", unitPrice: 23.0, unit: "kg" },
-    ovo: { name: "Ovo", unitPrice: 1.0, unit: "un" },
+    carne_segunda: { name: "Carne de segunda (moída)", unitPrice: 39.80, unit: "kg" },
+    carne_tiras: { name: "Carne em tiras (coxão mole / patinho)", unitPrice: 56.90, unit: "kg" },
+    acem: { name: "Acém / músculo", unitPrice: 44.90, unit: "kg" },
+    porco: { name: "Pernil / lombo (porco)", unitPrice: 22.90, unit: "kg" },
+    frango: { name: "Peito de frango", unitPrice: 23.90, unit: "kg" },
+    ovo: { name: "Ovo", unitPrice: 0.67, unit: "un" },
     quiabo: { name: "Quiabo", unitPrice: 26.0, unit: "kg" },
-    brocolis: { name: "Brócolis", unitPrice: 7.0, unit: "kg" },
+    brocolis: { name: "Brócolis", unitPrice: 24.00, unit: "kg" },
     vagem: { name: "Vagem", unitPrice: 25.0, unit: "kg" },
-    couve: { name: "Couve (maço)", unitPrice: 4.5, unit: "un" },
+    couve: { name: "Couve (maço)", unitPrice: 6.50, unit: "un" },
     // Repolho: guarnição folhosa alternativa à couve.
     // Cabbage: leafy side alternative to collard greens.
-    repolho: { name: "Repolho", unitPrice: 5.0, unit: "kg" },
-    abobrinha: { name: "Abobrinha", unitPrice: 6.5, unit: "kg" },
-    berinjela: { name: "Berinjela", unitPrice: 7.5, unit: "kg" },
-    pimentao: { name: "Pimentão", unitPrice: 11.0, unit: "kg" },
-    chuchu: { name: "Chuchu", unitPrice: 5.0, unit: "un" },
-    tomate: { name: "Tomate", unitPrice: 8.0, unit: "kg" },
+    repolho: { name: "Repolho", unitPrice: 3.95, unit: "kg" },
+    abobrinha: { name: "Abobrinha", unitPrice: 8.39, unit: "kg" },
+    berinjela: { name: "Berinjela", unitPrice: 11.19, unit: "kg" },
+    pimentao: { name: "Pimentão", unitPrice: 19.46, unit: "kg" },
+    chuchu: { name: "Chuchu", unitPrice: 1.40, unit: "un" },
+    tomate: { name: "Tomate", unitPrice: 15.95, unit: "kg" },
     pepino: { name: "Pepino", unitPrice: 8.0, unit: "kg" },
-    abobora: { name: "Abóbora cabotiá", unitPrice: 6.5, unit: "kg" },
+    abobora: { name: "Abóbora cabotiá", unitPrice: 6.00, unit: "kg" },
     mussarela: { name: "Mussarela", unitPrice: 45.0, unit: "kg" },
-    cebola: { name: "Cebola", unitPrice: 7.0, unit: "kg" },
-    limao: { name: "Limão", unitPrice: 10.0, unit: "kg" },
-    molho_tomate: { name: "Molho de tomate / pelado", unitPrice: 6.5, unit: "un" },
-    cheiro_verde: { name: "Cheiro-verde (maço)", unitPrice: 3.0, unit: "un" },
+    cebola: { name: "Cebola", unitPrice: 8.90, unit: "kg" },
+    limao: { name: "Limão", unitPrice: 3.45, unit: "kg" },
+    molho_tomate: { name: "Molho de tomate / pelado", unitPrice: 5.59, unit: "un" },
+    cheiro_verde: { name: "Cheiro-verde (maço)", unitPrice: 3.45, unit: "un" },
     // Despensa (estoque seco/frasco) — mesmos preços no catálogo e na lista.
     // Pantry (dry/jar stock) — same prices in catalog and list.
-    arroz: { name: "Arroz integral", unitPrice: 8.0, unit: "kg" },
-    feijao: { name: "Feijão", unitPrice: 9.0, unit: "kg" },
-    azeite: { name: "Azeite (500 ml)", unitPrice: 28.0, unit: "un" },
+    arroz: { name: "Arroz integral", unitPrice: 6.95, unit: "kg" },
+    feijao: { name: "Feijão", unitPrice: 7.95, unit: "kg" },
+    azeite: { name: "Azeite (500 ml)", unitPrice: 25.90, unit: "un" },
     alho: { name: "Alho industrializado", unitPrice: 9.0, unit: "un" },
     sal: { name: "Sal", unitPrice: 3.0, unit: "kg" },
     colorau: { name: "Colorau", unitPrice: 4.0, unit: "un" },
@@ -77,7 +79,7 @@
     oregano: { name: "Orégano", unitPrice: 4.0, unit: "un" },
     pimenta: { name: "Pimenta-do-reino", unitPrice: 5.0, unit: "un" },
     louro: { name: "Louro", unitPrice: 3.0, unit: "un" },
-    shoyu: { name: "Shoyu / agridoce", unitPrice: 12.0, unit: "un" },
+    shoyu: { name: "Shoyu / agridoce (150 ml)", unitPrice: 4.99, unit: "un" },
     aveia: { name: "Aveia em flocos", unitPrice: 6.0, unit: "un" }
   };
 
@@ -265,10 +267,9 @@
         changed = true;
         continue;
       }
-      // Atualiza seed da despensa se nome/unidade/preço mudaram no app.
-      // Refresh pantry seed when name/unit/price changed in the app.
+      // Atualiza a estimativa se nome/unidade/preço mudaram na base do site.
+      // Refresh the estimate when name/unit/price changed in the site base.
       if (
-        isPantryKey(key) &&
         cat[key].source === "seed-aqa" &&
         (cat[key].unit !== d.unit ||
           cat[key].unitPrice !== d.unitPrice ||

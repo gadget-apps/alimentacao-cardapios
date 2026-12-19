@@ -60,7 +60,7 @@
     chuchu: { name: "Chuchu", unitPrice: 1.40, unit: "un" },
     tomate: { name: "Tomate", unitPrice: 13.90, unit: "kg" },
     pepino: { name: "Pepino", unitPrice: 8.0, unit: "kg" },
-    abobora: { name: "Abóbora cabotiá", unitPrice: 4.39, unit: "kg" },
+    abobora: { name: "Abóbora cabotiá", unitPrice: 5.25, unit: "kg" },
     mussarela: { name: "Mussarela", unitPrice: 45.0, unit: "kg" },
     cebola: { name: "Cebola", unitPrice: 8.90, unit: "kg" },
     limao: { name: "Limão", unitPrice: 3.45, unit: "kg" },

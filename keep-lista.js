@@ -88,7 +88,9 @@
       var label = labels[i];
       var span = label.querySelector("span:not(.shop-price)");
       if (!span) continue;
-      var text = plainText(span).replace(/\s*≈.*$/, "").replace(/\s*R\$.*$/, "");
+      // A nota da linha também usa ≈ (ex. "1 un ≈ 3 porções"). Só tira um preço já pintado.
+      // The line note also uses ≈. Strip only a price that was already painted.
+      var text = plainText(span).replace(/\s*≈\s*R\$.*$/, "").replace(/\s*R\$.*$/, "");
       var nameSpan = label.querySelector("[data-item-name]") || span;
       if (!nameSpan.getAttribute("data-item-name")) {
         nameSpan.setAttribute("data-item-name", "1");

@@ -221,7 +221,14 @@
   }
 
   function parseQtyFromLabel(label) {
-    var f = fold(label);
+    // A nota entre parênteses não é a quantidade da compra.
+    // The note in parentheses is not the purchase quantity.
+    var main = String(label || "")
+      .replace(/\([^)]*\)/g, " ")
+      .replace(/\([^)]*$/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    var f = fold(main);
     var mKg = f.match(/(\d+(?:[.,]\d+)?)\s*kg/);
     if (mKg) return { qty: parseMoney(mKg[1]), unit: "kg" };
     var mG = f.match(/(\d+(?:[.,]\d+)?)\s*g\b/);
@@ -229,26 +236,56 @@
       var g = parseMoney(mG[1]);
       return { qty: g != null ? g / 1000 : null, unit: "kg" };
     }
+    var mMaco = f.match(/(\d+)\s*macos?\b/);
+    if (mMaco) return { qty: parseInt(mMaco[1], 10), unit: "un" };
+    if (/\bmacos?\b/.test(f)) return { qty: 1, unit: "un" };
     if (/\bovos?\b/.test(f) && /(\d+)\s*un/.test(f)) {
       return { qty: parseInt(RegExp.$1, 10), unit: "un" };
     }
     if (/½\s*duzia|1\/2\s*duzia/.test(f)) return { qty: 6, unit: "un" };
     var mDu = f.match(/(\d+(?:[.,]\d+)?)\s*duzia/);
     if (mDu) return { qty: (parseMoney(mDu[1]) || 1) * 12, unit: "un" };
-    if (/\bovos?\b/.test(f) && /(\d+)\s*un/.test(f)) {
-      return { qty: parseInt(RegExp.$1, 10), unit: "un" };
-    }
     var mUn = f.match(/(\d+)\s*(unidades?|und|un\b)/);
     if (mUn) return { qty: parseInt(mUn[1], 10), unit: "un" };
-    if (/\bmaco\b|\bmaço\b/.test(label) || /\bmaco\b/.test(f)) return { qty: 1, unit: "un" };
-    var mEnd = label.match(/[—\-–]\s*(\d+)\s*$/);
-    if (mEnd) return { qty: parseInt(mEnd[1], 10), unit: "un" };
+    var mLata = f.match(/(\d+)\s*latas?\b/);
+    if (mLata) return { qty: parseInt(mLata[1], 10), unit: "un" };
+    var mEnd = main.match(/[—\-–]\s*(\d+(?:[.,]\d+)?)\s*$/);
+    if (mEnd) return { qty: parseMoney(mEnd[1]), unit: "un" };
     // Pimentão / berinjela / chuchu sem número → 1 un
     if (/pimentao|berinjela|chuchu|abobrinha|abobora/.test(f) && !/\d/.test(f)) {
       return { qty: 1, unit: "un" };
     }
     return { qty: 1, unit: "un" };
   }
+
+  // Cartela lançada como preço de 1 ovo: 12 × preço da dúzia.
+  // Carton price stored as the price of one egg.
+  function eggUnitPrice(entry) {
+    if (!entry || entry.unitPrice == null) return null;
+    if (entry.unit === "un" && entry.unitPrice >= 2.5) {
+      return Math.round((entry.unitPrice / 12) * 1000) / 1000;
+    }
+    return entry.unitPrice;
+  }
+
+  function normalizeEggPrice(cat) {
+    if (!cat || !cat.ovo) return false;
+    var next = eggUnitPrice(cat.ovo);
+    if (next == null || next === cat.ovo.unitPrice) return false;
+    cat.ovo.unitPrice = next;
+    cat.ovo.unit = "un";
+    cat.ovo.updatedAt = new Date().toISOString();
+    return true;
+  }
+
+  var KG_EACH = {
+    abobrinha: 0.24,
+    berinjela: 0.24,
+    pimentao: 0.16,
+    tomate: 0.12,
+    cebola: 0.15,
+    limao: 0.08
+  };
 
   function seedAraraquara(cat) {
     var changed = false;
@@ -304,6 +341,7 @@
     // Sempre completa chaves faltantes com seed Araraquara (não sobrescreve NF/manual).
     // Always fill missing keys with Araraquara seed (never overwrite NF/manual).
     if (seedAraraquara(cat)) changed = true;
+    if (normalizeEggPrice(cat)) changed = true;
     if (changed) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(cat));
@@ -347,19 +385,28 @@
       };
     }
     var q = parseQtyFromLabel(label);
+    var unitPrice = key === "ovo" ? eggUnitPrice(entry) : entry.unitPrice;
     var estimate = null;
     var detail = "";
     if (entry.unit === "kg" && q.unit === "kg" && q.qty != null) {
-      estimate = entry.unitPrice * q.qty;
-      detail = q.qty.toFixed(3).replace(/\.?0+$/, "") + " kg × R$ " + entry.unitPrice.toFixed(2).replace(".", ",") + "/kg";
+      estimate = unitPrice * q.qty;
+      detail = q.qty.toFixed(3).replace(/\.?0+$/, "") + " kg × R$ " + unitPrice.toFixed(2).replace(".", ",") + "/kg";
     } else if (entry.unit === "un" && q.unit === "un" && q.qty != null) {
-      estimate = entry.unitPrice * q.qty;
-      detail = q.qty + " × R$ " + entry.unitPrice.toFixed(2).replace(".", ",");
+      estimate = unitPrice * q.qty;
+      detail = q.qty + " × R$ " + unitPrice.toFixed(2).replace(".", ",");
     } else if (entry.unit === "kg" && q.unit === "un") {
-      // Unidade sem peso: 1 un ≈ peso típico leve (ex. pimentão ~200 g)
-      var approxKg = 0.2;
-      estimate = entry.unitPrice * approxKg * (q.qty || 1);
-      detail = "~" + (q.qty || 1) + " un × R$ " + entry.unitPrice.toFixed(2).replace(".", ",") + "/kg";
+      // Nota da lista: 1 un ≈ 3 porções de 80 g, quando o item tem esse peso.
+      var qtyUn = q.qty || 1;
+      var eachKg = KG_EACH[key] || 0.2;
+      var approxKg = eachKg * qtyUn;
+      estimate = unitPrice * approxKg;
+      detail =
+        qtyUn +
+        " un · " +
+        approxKg.toFixed(2).replace(".", ",") +
+        " kg × R$ " +
+        unitPrice.toFixed(2).replace(".", ",") +
+        "/kg";
     } else {
       estimate = entry.unitPrice;
       detail = "R$ " + entry.unitPrice.toFixed(2).replace(".", ",") + " / " + entry.unit;
@@ -578,6 +625,7 @@
         if (saved) imported.push(saved);
       }
     }
+    normalizeEggPrice(cat);
     saveCatalog(cat);
     return { catalog: cat, imported: imported, skipped: skipped };
   }
